@@ -10,6 +10,11 @@ const ITENS = [
   { href: '/painel', rot: 'Painel', icone: <svg {...svg}><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg> },
   { href: '/funil', rot: 'Funil de vendas', icone: <svg {...svg}><path d="M3 4h18l-7 8v6l-4 2v-8z" /></svg> },
   {
+    href: '/recompra',
+    rot: 'Previsão de recompra',
+    icone: <svg {...svg}><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /><path d="M12 8v4l3 2" /></svg>,
+  },
+  {
     href: '/clientes',
     rot: 'Clientes',
     icone: <svg {...svg}><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6" /><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6" /></svg>,
@@ -52,7 +57,7 @@ export function Sidebar() {
       <div className="side-foot">
         Projeto de Intervenção · Grupo 10
         <br />
-        UNINASSAU Graças · v1
+        UNINASSAU Graças · v2
       </div>
     </aside>
   );

@@ -9,6 +9,7 @@ import { rotasClientes } from './rotas/clientes.js';
 import { rotasOportunidades } from './rotas/oportunidades.js';
 import { rotasInteracoes } from './rotas/interacoes.js';
 import { rotasAjustes } from './rotas/ajustes.js';
+import { rotasPrevisoes } from './rotas/previsoes.js';
 
 export async function criarApp() {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'info' } });
@@ -44,6 +45,7 @@ export async function criarApp() {
       await api.register(rotasOportunidades);
       await api.register(rotasInteracoes);
       await api.register(rotasAjustes);
+      await api.register(rotasPrevisoes);
     },
     { prefix: '/api' },
   );

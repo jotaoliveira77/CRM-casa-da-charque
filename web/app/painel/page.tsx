@@ -5,12 +5,13 @@ import { useState } from 'react';
 import { useCrm } from '@/components/crm-provider';
 import { BannerExemplo } from '@/components/banner-exemplo';
 import { GraficoMensal } from '@/components/grafico-mensal';
-import { ABERTAS, DAY, ORIGENS, etapa } from '@/lib/constantes';
+import { SITUACAO_RECOMPRA, oportunidadeRecompra, quandoPrevisto, usePrevisao } from '@/components/previsao';
+import { ABERTAS, ORIGENS, etapa } from '@/lib/constantes';
 import {
-  PERIODOS, abertasCliente, atrasada, cliente, comprasCliente, periodo, porPrazo, produto,
+  PERIODOS, atrasada, cliente, periodo, porPrazo, produto,
   somaValor, somaVendas, vendas, vendasEntre, valorOp, type PeriodoId,
 } from '@/lib/calculos';
-import { BRL0, NUM, PCT, diasAtras, fmtData, isoDia, parseDia, relDias } from '@/lib/formato';
+import { BRL0, NUM, PCT, fmtData, parseDia } from '@/lib/formato';
 
 export default function PainelPage() {
   const { db, usuario, abrirOp, abrirCli } = useCrm();
@@ -53,11 +54,12 @@ export default function PainelPage() {
   const maxKg = ranking[0]?.[1].kg || 1;
 
   const acoes = db.oportunidades.filter(o => ABERTAS.includes(o.etapa)).sort(porPrazo).slice(0, 6);
-  // Recompra: já comprou, última compra há mais de 30 dias, sem oportunidade aberta
-  const recompra = db.clientes
-    .map(c => ({ c, compras: comprasCliente(db, c.id) }))
-    .filter(x => x.compras.length && diasAtras(x.compras[0].fechadoEm!) > 30 && !abertasCliente(db, x.c.id).length)
-    .sort((a, b) => a.compras[0].fechadoEm! - b.compras[0].fechadoEm!)
+  // Previsão de recompra (calculada pela API): os de maior valor esperado que pedem ação agora
+  const { dados: prev, erro: erroPrev } = usePrevisao(7);
+  const recompra = (prev?.clientes ?? [])
+    .filter(p => p.situacao !== 'emDia' || p.chance >= 0.2)
+    .map(p => ({ p, c: cliente(db, p.clienteId) }))
+    .filter((x): x is { p: typeof x.p; c: NonNullable<typeof x.c> } => !!x.c)
     .slice(0, 6);
 
   const novaOp = () => abrirOp({ etapa: 'novo', responsavelId: usuario.id, origem: ORIGENS[0], itens: [] });
@@ -203,41 +205,37 @@ export default function PainelPage() {
 
         <section className="panel">
           <div className="panel-head">
-            <h2>Oportunidades de recompra</h2>
-            <span className="muted" style={{ fontSize: 12 }}>sem compra há mais de 30 dias</span>
+            <h2>Previsão de recompra</h2>
+            <Link className="btn sm ghost" href="/recompra">Ver todas</Link>
           </div>
-          {recompra.length ? (
+          {erroPrev ? (
+            <p className="empty">Não foi possível calcular a previsão: {erroPrev}</p>
+          ) : !prev ? (
+            <p className="empty">Calculando…</p>
+          ) : recompra.length ? (
             <div className="list">
-              {recompra.map(({ c, compras }) => (
+              {recompra.map(({ p, c }) => (
                 <div className="list-row" key={c.id}>
                   <div style={{ minWidth: 0 }}>
                     <button className="linkish t" onClick={() => abrirCli(c.id)}>{c.nome}</button>
                     <div className="s">
-                      Última compra {relDias(compras[0].fechadoEm)} · {compras.length} {compras.length === 1 ? 'pedido' : 'pedidos'} no histórico
+                      {PCT.format(p.chance)} de chance em 7 dias · pedido sugerido {BRL0.format(p.sugestao.valor)}
                     </div>
+                    <div className="s">Compra {quandoPrevisto(p)}</div>
                   </div>
-                  <button
-                    className="btn sm"
-                    onClick={() =>
-                      abrirOp({
-                        clienteId: c.id,
-                        titulo: 'Recompra',
-                        etapa: 'proposta',
-                        responsavelId: c.responsavelId,
-                        origem: 'Recompra',
-                        prazo: isoDia(Date.now() + 3 * DAY),
-                        proximaAcao: 'Oferecer repetição do último pedido',
-                        itens: compras[0].itens.map(i => ({ ...i, precoKg: produto(db, i.produtoId)?.precoKg ?? i.precoKg })),
-                      })
-                    }
-                  >
-                    Criar oportunidade
-                  </button>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                    <span className={`chip ${SITUACAO_RECOMPRA[p.situacao].cls}`}>{SITUACAO_RECOMPRA[p.situacao].rot}</span>
+                    {p.temOportunidadeAberta ? (
+                      <span className="s">já está no funil</span>
+                    ) : (
+                      <button className="btn sm" onClick={() => abrirOp(oportunidadeRecompra(c, p))}>Criar oportunidade</button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="empty">Todos os clientes ativos compraram nos últimos 30 dias.</p>
+            <p className="empty">Nenhum cliente com compra prevista para os próximos dias.</p>
           )}
         </section>
       </div>
