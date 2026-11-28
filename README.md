@@ -16,7 +16,21 @@ Projeto de Intervenção da disciplina **Atividades Práticas Interdisciplinares
 - Produtos mais vendidos, em kg e em R$
 - Meta comercial do mês, com quanto falta vender por dia, e gráfico dos últimos 6 meses
 - Próximas ações por prazo, com as atrasadas em destaque
-- Oportunidades de recompra: clientes sem compra há mais de 30 dias. Um clique cria uma oportunidade que repete o último pedido.
+- Previsão de recompra: os clientes com compra prevista para os próximos 7 dias, ordenados por valor esperado. Um clique cria uma oportunidade com o pedido sugerido.
+
+### Previsão de recompra (componente de processamento)
+Tela `/recompra`, calculada pela API em [`api/src/previsao.ts`](api/src/previsao.ts). Para cada cliente com compras:
+
+1. **Ritmo de compra:** média dos intervalos entre os pedidos, com mais peso para os recentes (média ponderada exponencialmente, meia-vida de 3 intervalos), e o desvio padrão. Quem comprou uma vez só usa a mediana dos clientes do mesmo tipo.
+2. **Data prevista:** última compra + intervalo médio.
+3. **Chance de comprar na janela** (7, 14 ou 30 dias): o intervalo é tratado como uma distribuição normal, e a chance é a probabilidade condicional de a compra cair na janela, sabendo que o cliente ainda não comprou.
+4. **Risco de perda:** o modelo supõe que 90% dos clientes seguem comprando e, pelo teorema de Bayes, reduz essa chance quanto mais o cliente passa da data. Depois de média + 2 desvios, o cliente aparece como "Risco de perda".
+5. **Pedido sugerido:** produtos presentes em pelo menos 40% dos últimos 5 pedidos, com a quantidade média ponderada e o preço atual do catálogo.
+6. **Prioridade:** chance × valor do pedido sugerido (valor esperado em R$).
+
+**Validação:** a API refaz as previsões do passado usando só o histórico anterior a cada compra (validação walk-forward) e compara com a regra fixa "sem compra há 30 dias" usada antes. A tela mostra o erro médio em dias e a taxa de acerto com até 5 dias de diferença. Os testes do modelo ficam em `api/src/previsao.test.ts` (`npm test` na pasta `api`).
+
+Limitação: nos dados de exemplo, cada cliente compra num ritmo fixo com variação de ±20%. Por isso a validação com eles sai mais otimista do que sairá com dados reais.
 
 ### Funil de vendas
 - Quadro com 8 etapas: Novo contato → Qualificação → Necessidade identificada → Proposta enviada → Negociação → Aguardando decisão → Venda fechada / Venda perdida
@@ -155,6 +169,7 @@ Todas as rotas ficam sob `/api` e, exceto login e `health`, exigem sessão. Erro
 | `GET /configuracao` · `PUT /configuracao`* | Meta mensal |
 | `GET /backup` | Cópia de todos os dados em JSON (sem senhas) |
 | `POST /admin/reset`* | `{ "modo": "zerar" }` ou `{ "modo": "exemplo" }` |
+| `GET /previsoes/recompra?horizonte=7` | Previsão de recompra por cliente, pedido sugerido e avaliação do modelo |
 | `GET /health` | Verificação de saúde (usada pelo Docker) |
 
 \* Só gerência.
@@ -164,8 +179,9 @@ Todas as rotas ficam sob `/api` e, exceto login e `health`, exigem sessão. Erro
 | Pasta | O que tem |
 | --- | --- |
 | `api/src/rotas/` | Um arquivo por recurso da API |
+| `api/src/previsao.ts` | Modelo de previsão de recompra (sem acesso ao banco, testado em `previsao.test.ts`) |
 | `api/src/exemplo.ts` · `api/src/seed.ts` | Dados de exemplo e preparação do banco vazio |
-| `web/app/` | Layout, estilos e uma página por tela (`/painel`, `/funil`, `/clientes`, `/ajustes`) |
+| `web/app/` | Layout, estilos e uma página por tela (`/painel`, `/funil`, `/clientes`, `/recompra`, `/ajustes`) |
 | `web/components/` | Estado e sessão (`crm-provider.tsx`), login, diálogos, ficha do cliente, gráfico |
 | `web/lib/` | Cliente da API, tipos, constantes, formatação e cálculos do painel |
 
@@ -225,7 +241,7 @@ A navegação usa a âncora da URL: `#painel`, `#funil`, `#clientes`, `#ajustes`
 | --- | --- |
 | Sprint 3 (22/10 a 13/11) | Validar a v1 com a Casa da Charque; back-end com API REST, banco de dados e login por vendedor (feito na v2) |
 | Sprint 4 (16/11 a 04/12) | Cadastrar os clientes reais, treinar a equipe e fazer a apresentação final |
-| Futuro | Integração com WhatsApp, emissão de pedidos e estoque, ERP/financeiro, follow-up automático, IA para análise de clientes |
+| Futuro | Integração com WhatsApp, emissão de pedidos e estoque, ERP/financeiro, follow-up automático |
 
 ## Equipe
 
