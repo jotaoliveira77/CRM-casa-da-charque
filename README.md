@@ -240,5 +240,6 @@ Limitações que levaram à v2: os dados ficavam só no navegador onde foram cad
 
 ## Documentação
 
-- [Documentação do projeto](https://claude.ai/artifact/NvFWCJN7ER4RSSLuNxG9as): tema, problema, objetivos, requisitos, casos de uso, backlog e cronograma
+- [Documentação final](docs/README.md): [manual do usuário](docs/manual-do-usuario.md), [manual técnico](docs/manual-tecnico.md), [modelo do banco de dados](docs/modelo-banco-de-dados.md), [arquitetura](docs/arquitetura.md) e [guia de instalação e execução](docs/guia-instalacao.md)
+- [Documentação do projeto (planejamento)](https://claude.ai/artifact/NvFWCJN7ER4RSSLuNxG9as): tema, problema, objetivos, requisitos, casos de uso, backlog e cronograma
 - [Protótipo publicado](https://claude.ai/artifact/UsVanHe12P5AMd9ZhAn7Xm)
