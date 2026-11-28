@@ -102,3 +102,46 @@ export interface Situacao {
 /** Dados enviados ao salvar (sem id e campos calculados pelo servidor). */
 export type DadosCliente = Omit<Cliente, 'id' | 'criadoEm'>;
 export type DadosOportunidade = Omit<Oportunidade, 'id' | 'criadoEm' | 'fechadoEm'>;
+
+// ---- Previsão de recompra (calculada pela API) ----
+
+export type SituacaoRecompra = 'emDia' | 'janela' | 'atrasado' | 'risco';
+export type Confianca = 'alta' | 'media' | 'baixa';
+
+export interface PrevisaoCliente {
+  clienteId: string;
+  compras: number;
+  ultimaCompra: number;
+  intervaloMedioDias: number;
+  desvioDias: number;
+  diasDesdeUltima: number;
+  proximaCompra: number;
+  /** Negativo quando a data prevista já passou. */
+  diasAteProxima: number;
+  /** Chance de comprar dentro do horizonte (0 a 1). */
+  chance: number;
+  /** Chance de o cliente ainda estar ativo (0 a 1). */
+  ativo: number;
+  situacao: SituacaoRecompra;
+  confianca: Confianca;
+  base: 'cliente' | 'tipo' | 'geral' | 'padrao';
+  sugestao: { itens: Item[]; valor: number };
+  /** Chance × valor sugerido: valor esperado em R$. */
+  prioridade: number;
+  temOportunidadeAberta: boolean;
+}
+
+export interface AvaliacaoModelo {
+  amostras: number;
+  erroMedioDias: number;
+  erroMedioRegraFixaDias: number;
+  acertoAte5Dias: number;
+  acertoAte5DiasRegraFixa: number;
+}
+
+export interface PrevisaoRecompra {
+  geradoEm: number;
+  horizonteDias: number;
+  avaliacao: AvaliacaoModelo;
+  clientes: PrevisaoCliente[];
+}

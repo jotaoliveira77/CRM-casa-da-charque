@@ -1,5 +1,6 @@
 import type {
-  Cliente, Config, DadosCliente, DadosOportunidade, Db, EtapaId, Interacao, Oportunidade, Papel, Produto, Usuario,
+  Cliente, Config, DadosCliente, DadosOportunidade, Db, EtapaId, Interacao, Oportunidade, Papel, PrevisaoCliente, PrevisaoRecompra,
+  Produto, Usuario,
 } from './tipos';
 
 /** Erro da API com a mensagem em português que o servidor devolve. */
@@ -86,4 +87,18 @@ export const api = {
   alterarUsuario: (id: string, d: Partial<{ nome: string; papel: Papel; ativo: boolean; senha: string }>) =>
     req<Usuario>('PATCH', `/usuarios/${id}`, d),
   resetar: (modo: 'zerar' | 'exemplo') => req<unknown>('POST', '/admin/reset', { modo }),
+
+  // Previsão de recompra
+  async previsaoRecompra(horizonte = 7): Promise<PrevisaoRecompra> {
+    type C = Omit<PrevisaoCliente, 'ultimaCompra' | 'proximaCompra'> & { ultimaCompra: string; proximaCompra: string };
+    const r = await req<Omit<PrevisaoRecompra, 'geradoEm' | 'clientes'> & { geradoEm: string; clientes: C[] }>(
+      'GET',
+      `/previsoes/recompra?horizonte=${horizonte}`,
+    );
+    return {
+      ...r,
+      geradoEm: ms(r.geradoEm),
+      clientes: r.clientes.map(c => ({ ...c, ultimaCompra: ms(c.ultimaCompra), proximaCompra: ms(c.proximaCompra) })),
+    };
+  },
 };
