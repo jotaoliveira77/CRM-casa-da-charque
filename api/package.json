@@ -10,6 +10,7 @@
     "seed": "node dist/seed.js",
     "seed:dev": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate"
