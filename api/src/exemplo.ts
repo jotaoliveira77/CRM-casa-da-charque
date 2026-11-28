@@ -59,7 +59,8 @@ async function vendedoresExemplo(tx: Tx) {
   return ids;
 }
 
-type Base = [nome: string, doc: string, tipo: string, cidade: string, compras: number, idade: number, ultima: number | null, pref: string[]];
+/** cadencia: de quantos em quantos dias o cliente costuma comprar (com variação de ±20%). */
+type Base = [nome: string, doc: string, tipo: string, cidade: string, compras: number, idade: number, ultima: number | null, pref: string[], cadencia: number];
 
 /** Substitui clientes, vendas, contatos e produtos pelos dados fictícios de demonstração. */
 export async function carregarExemplo() {
@@ -75,20 +76,20 @@ export async function carregarExemplo() {
   const precoProduto = Object.fromEntries(produtos.map(p => [p.chave, p.precoKg]));
 
   const base: Base[] = [
-    ['Restaurante Sabor do Sertão', '11.222.333/0001-81', 'Restaurante', 'Recife', 7, 320, 4, ['p1', 'p3']],
-    ['Mercadinho Boa Vista', '22.333.444/0001-72', 'Mercadinho', 'Olinda', 5, 260, 12, ['p1', 'p5']],
-    ['Distribuidora Agreste Carnes', '33.444.555/0001-63', 'Distribuidor', 'Caruaru', 6, 400, 9, ['p1', 'p4', 'p2']],
-    ['Bar e Petiscaria Maré Alta', '44.555.666/0001-54', 'Restaurante', 'Recife', 4, 200, 46, ['p3', 'p5']],
-    ['Atacadão do Cabo', '55.666.777/0001-45', 'Atacado', 'Cabo de Santo Agostinho', 5, 350, 18, ['p1', 'p6', 'p8']],
-    ['Lúcia Ferreira (Feira de Casa Amarela)', '123.456.789-09', 'Feirante', 'Recife', 6, 280, 7, ['p4', 'p8']],
-    ['Pousada Mar de Porto', '66.777.888/0001-36', 'Restaurante', 'Ipojuca', 3, 210, 52, ['p2', 'p3']],
-    ['Supermercado Guararapes', '77.888.999/0001-27', 'Varejo', 'Jaboatão dos Guararapes', 5, 300, 15, ['p1', 'p5', 'p6']],
-    ['Feijoada da Tia Nena', '88.999.000/0001-18', 'Restaurante', 'Paulista', 4, 180, 38, ['p4', 'p7', 'p6']],
-    ['Empório Nordestino', '99.000.111/0001-09', 'Varejo', 'Recife', 3, 150, 21, ['p2', 'p3']],
-    ['Comercial Mata Norte', '10.111.222/0001-90', 'Distribuidor', 'Goiana', 2, 120, 64, ['p1', 'p4']],
-    ['Cantina Universitária Graças', '20.222.333/0001-80', 'Restaurante', 'Recife', 1, 26, 10, ['p3']],
-    ['José Carlos Revendas', '987.654.321-00', 'Varejo', 'Camaragibe', 0, 9, null, ['p1']],
-    ['Self-Service Mais Sabor', '30.333.444/0001-70', 'Restaurante', 'Recife', 0, 14, null, ['p3', 'p5']],
+    ['Restaurante Sabor do Sertão', '11.222.333/0001-81', 'Restaurante', 'Recife', 9, 320, 4, ['p1', 'p3'], 12],
+    ['Mercadinho Boa Vista', '22.333.444/0001-72', 'Mercadinho', 'Olinda', 7, 260, 12, ['p1', 'p5'], 21],
+    ['Distribuidora Agreste Carnes', '33.444.555/0001-63', 'Distribuidor', 'Caruaru', 6, 400, 9, ['p1', 'p4', 'p2'], 30],
+    ['Bar e Petiscaria Maré Alta', '44.555.666/0001-54', 'Restaurante', 'Recife', 4, 200, 46, ['p3', 'p5'], 25],
+    ['Atacadão do Cabo', '55.666.777/0001-45', 'Atacado', 'Cabo de Santo Agostinho', 5, 350, 18, ['p1', 'p6', 'p8'], 21],
+    ['Lúcia Ferreira (Feira de Casa Amarela)', '123.456.789-09', 'Feirante', 'Recife', 10, 280, 7, ['p4', 'p8'], 7],
+    ['Pousada Mar de Porto', '66.777.888/0001-36', 'Restaurante', 'Ipojuca', 3, 210, 52, ['p2', 'p3'], 35],
+    ['Supermercado Guararapes', '77.888.999/0001-27', 'Varejo', 'Jaboatão dos Guararapes', 6, 300, 15, ['p1', 'p5', 'p6'], 14],
+    ['Feijoada da Tia Nena', '88.999.000/0001-18', 'Restaurante', 'Paulista', 4, 180, 38, ['p4', 'p7', 'p6'], 18],
+    ['Empório Nordestino', '99.000.111/0001-09', 'Varejo', 'Recife', 3, 150, 21, ['p2', 'p3'], 28],
+    ['Comercial Mata Norte', '10.111.222/0001-90', 'Distribuidor', 'Goiana', 2, 120, 64, ['p1', 'p4'], 45],
+    ['Cantina Universitária Graças', '20.222.333/0001-80', 'Restaurante', 'Recife', 1, 26, 10, ['p3'], 20],
+    ['José Carlos Revendas', '987.654.321-00', 'Varejo', 'Camaragibe', 0, 9, null, ['p1'], 30],
+    ['Self-Service Mais Sabor', '30.333.444/0001-70', 'Restaurante', 'Recife', 0, 14, null, ['p3', 'p5'], 14],
   ];
   const kgFaixa: Record<string, [number, number]> = {
     Atacado: [140, 380], Distribuidor: [160, 420], Restaurante: [15, 55], Varejo: [40, 130], Mercadinho: [25, 80], Feirante: [12, 30],
@@ -116,14 +117,15 @@ export async function carregarExemplo() {
   const itens: Prisma.ItemOportunidadeCreateManyInput[] = [];
   const interacoes: Prisma.InteracaoCreateManyInput[] = [];
 
-  const fazItens = (opId: string, tipo: string, pref: string[]) => {
+  /** volume: kg típico do pedido do cliente; sem ele, sorteia na faixa do tipo. */
+  const fazItens = (opId: string, tipo: string, pref: string[], volume?: number) => {
     const [a, b] = kgFaixa[tipo];
     const n = 1 + Math.floor(r() * Math.min(2, pref.length));
     const usados = [...pref].sort(() => r() - 0.5).slice(0, n);
     if (r() < 0.3) usados.push(pick(produtos).chave);
     let total = 0;
     for (const chave of new Set(usados)) {
-      const kg = Math.max(5, Math.round(entre(a, b) / n / 5) * 5);
+      const kg = Math.max(5, Math.round(((volume ? volume * entre(0.8, 1.2) : entre(a, b)) / n) / 5) * 5);
       const precoKg = +(precoProduto[chave] * entre(0.95, 1.02)).toFixed(2);
       itens.push({ id: randomUUID(), oportunidadeId: opId, produtoId: idProduto[chave], kg, precoKg });
       total += kg * precoKg;
@@ -131,30 +133,31 @@ export async function carregarExemplo() {
     return total;
   };
   const vendas: { fechadoEm: number; valor: number }[] = [];
-  const op = (o: Omit<Prisma.OportunidadeCreateManyInput, 'id' | 'prazo'> & { prazo: string; tipo: string; pref: string[] }) => {
-    const { tipo, pref, prazo, ...resto } = o;
+  const op = (o: Omit<Prisma.OportunidadeCreateManyInput, 'id' | 'prazo'> & { prazo: string; tipo: string; pref: string[]; volume?: number }) => {
+    const { tipo, pref, prazo, volume, ...resto } = o;
     const id = randomUUID();
     oportunidades.push({ ...resto, id, prazo: paraData(prazo) });
-    const valor = fazItens(id, tipo, pref);
+    const valor = fazItens(id, tipo, pref, volume);
     if (o.etapa === 'ganha') vendas.push({ fechadoEm: (o.fechadoEm as Date).getTime(), valor });
   };
 
-  base.forEach(([nome, doc, tipo, cidade, compras, idade, ultima, pref], i) => {
+  base.forEach(([nome, doc, tipo, cidade, compras, idade, ultima, pref, cadencia], i) => {
     const id = randomUUID();
     const criadoEm = agora - idade * DIA;
     const tel = `(81) 9${String(8100 + Math.floor(r() * 1800))}-${String(1000 + Math.floor(r() * 8999))}`;
     const resp = resps[i % 3];
     const slug = nome.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().split(' ').slice(0, 2).join('');
     clientes.push({ id, nome, doc, tel, whatsapp: tel, email: `${slug}@exemplo.com.br`, cidade, uf: 'PE', tipo, responsavelId: resp, obs: pick(obs), criadoEm: new Date(criadoEm) });
+    const volume = entre(...kgFaixa[tipo]);
     let t = ultima != null ? agora - ultima * DIA : null;
     for (let k = 0; k < compras && t && t > criadoEm; k++) {
       const fech = t - Math.floor(entre(8, 15)) * 36e5;
       op({
         clienteId: id, titulo: pick(titulos), etapa: 'ganha', responsavelId: resp,
         origem: k === compras - 1 ? pick(origens) : 'Recompra', prazo: isoDia(fech),
-        criadoEm: new Date(fech - Math.floor(entre(2, 9)) * DIA), fechadoEm: new Date(fech), tipo, pref,
+        criadoEm: new Date(fech - Math.floor(entre(2, 9)) * DIA), fechadoEm: new Date(fech), tipo, pref, volume,
       });
-      t -= Math.floor(entre(16, 34)) * DIA;
+      t -= Math.max(3, Math.round(cadencia * entre(0.8, 1.2))) * DIA;
     }
     const nInt = 1 + Math.floor(r() * 3);
     for (let k = 0; k < nInt; k++) {
