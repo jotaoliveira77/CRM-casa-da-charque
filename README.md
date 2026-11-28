@@ -216,7 +216,7 @@ Todas as rotas ficam sob `/api` e, exceto login e `health`, exigem sessão. Erro
 
 ## Protótipo v1
 
-A primeira versão, validada com a Casa da Charque, está em `crm-casa-da-charque.html`: um arquivo único em HTML, CSS e JavaScript puro, com os dados no `localStorage` do navegador. Para abrir, basta o navegador; para servir por HTTP, `python -m http.server 8765` e acessar `http://localhost:8765/crm-casa-da-charque.html`.
+A primeira versão (protótipo) está em `crm-casa-da-charque.html`: um arquivo único em HTML, CSS e JavaScript puro, com os dados no `localStorage` do navegador. Para abrir, basta o navegador; para servir por HTTP, `python -m http.server 8765` e acessar `http://localhost:8765/crm-casa-da-charque.html`.
 
 Limitações que levaram à v2: os dados ficavam só no navegador onde foram cadastrados, não havia login e limpar o navegador apagava o CRM.
 
