@@ -39,9 +39,11 @@ CRM-casa-da-charque/
 │   │   ├── serializar.ts        formato JSON devolvido pela API
 │   │   ├── previsao.ts          modelo de previsão de recompra
 │   │   ├── previsao.test.ts     testes do modelo
-│   │   ├── exemplo.ts           dados de exemplo
+│   │   ├── dados-iniciais.ts    catálogo inicial e limpeza dos dados
 │   │   ├── seed.ts              preparação do banco vazio
 │   │   └── rotas/               uma rota por recurso
+│   ├── api/index.js             função da Vercel (encaminha para o Fastify)
+│   ├── vercel.json              configuração do projeto da API na Vercel
 │   ├── Dockerfile
 │   └── docker-entrypoint.sh     migração + seed + servidor
 ├── web/                         Front
@@ -69,8 +71,11 @@ CRM-casa-da-charque/
 | `JWT_SECRET` | `troque-este-segredo-em-producao` | Segredo que assina as sessões. Mínimo de 16 caracteres; use um valor aleatório em produção |
 | `COOKIE_SECURE` | `false` | `true` quando o sistema estiver atrás de HTTPS |
 | `SEED_ADMIN_EMAIL` | `gerencia@casadacharque.local` | E-mail da gerência criada na primeira subida |
-| `SEED_SENHA` | `charque123` | Senha da gerência e dos vendedores de exemplo |
-| `SEED_EXEMPLO` | `true` | Carrega os dados fictícios na primeira subida |
+| `SEED_SENHA` | `charque123` | Senha inicial da gerência. Obrigatória (com `SEED_ADMIN_EMAIL`) quando o banco está vazio |
+
+### Vercel
+
+Projeto da API: `DATABASE_URL` (com pooler), `DATABASE_URL_UNPOOLED` (direta, para migrações), `JWT_SECRET`, `SEED_ADMIN_EMAIL` e `SEED_SENHA`. `COOKIE_SECURE` passa a valer `true` por padrão quando a variável `VERCEL` existe. Projeto do front: `API_URL`. Ver o [Guia de instalação](guia-instalacao.md#4-publicar-na-vercel).
 
 ### API fora do Docker (`api/.env`, modelo em `api/.env.example`)
 
@@ -200,10 +205,10 @@ Validação: `clienteId` obrigatório; `prazo` vazio ou `AAAA-MM-DD`; `kg` maior
 | --- | --- | --- |
 | `GET /produtos` | — | Todos, inclusive os inativos (para o histórico) |
 | `PUT /produtos` **(G)** | `[{ id?, nome, precoKg }]` | Recebe o catálogo inteiro: atualiza os que têm `id`, cria os novos e inativa os que ficaram de fora |
-| `GET /configuracao` | — | `{ metaMensal, exemplo }` |
+| `GET /configuracao` | — | `{ metaMensal }` |
 | `PUT /configuracao` **(G)** | `{ metaMensal }` | Meta zero ou mais |
 | `GET /backup` | — | Baixa um JSON com todos os dados, sem senhas |
-| `POST /admin/reset` **(G)** | `{ modo: "zerar" \| "exemplo" }` | `zerar` apaga clientes, oportunidades e contatos (mantém usuários, produtos e meta); `exemplo` troca tudo pelos dados de exemplo |
+| `POST /admin/reset` **(G)** | `{ modo: "zerar" }` | Apaga clientes, oportunidades e contatos (mantém usuários, produtos e meta) |
 
 ### Previsão de recompra
 
@@ -300,7 +305,7 @@ Componente de processamento do sistema. Código em `api/src/previsao.ts` (módul
 
 `avaliar()` faz uma validação *walk-forward*: para cada pedido a partir do 3º de cada cliente, calcula o ritmo usando **só os pedidos anteriores** a ele, prevê a data e compara com a data real. Mede o erro médio absoluto em dias e a fração de acertos com até 5 dias de diferença, e compara com a regra fixa de 30 dias. O resultado aparece na tela de previsão e na resposta da API (`avaliacao`).
 
-Com os dados de exemplo de 28/11/2026: 37 compras testadas, erro médio de 2,1 dias contra 14,2 da regra fixa, e 89% de acerto com até 5 dias contra 11%. Os dados de exemplo têm ritmo regular (±20%), então o resultado com dados reais deve ser pior; o número que vale é o que a tela mostrar com os dados da empresa.
+Só entram na validação clientes com pelo menos 3 compras registradas; com o banco recém-criado, ela fica sem amostras. O número que vale é o que a tela mostrar com os dados da empresa.
 
 ### Limitações
 
@@ -345,7 +350,7 @@ Cobrem: a função de distribuição normal, o agrupamento de pedidos do mesmo d
 - Login responde igual para e-mail inexistente e senha errada.
 - O banco só aceita conexões da própria máquina (`127.0.0.1:5432`).
 
-Antes de usar com dados reais: trocar `POSTGRES_PASSWORD`, `JWT_SECRET` e `SEED_SENHA`, e trocar a senha da gerência em Ajustes. Ver o [Guia de instalação](guia-instalacao.md#antes-de-usar-com-dados-reais).
+Antes de usar com dados reais: trocar `POSTGRES_PASSWORD`, `JWT_SECRET`, `SEED_ADMIN_EMAIL` e `SEED_SENHA`, e trocar a senha da gerência em Ajustes. Ver o [Guia de instalação](guia-instalacao.md#antes-de-usar-com-dados-reais).
 
 ## 8. Desenvolvimento
 

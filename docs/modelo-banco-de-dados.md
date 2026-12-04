@@ -4,6 +4,7 @@ CRM Casa da Charque, versão `v1.0.0`. Banco PostgreSQL 17.
 
 - Modelo: [`api/prisma/schema.prisma`](../api/prisma/schema.prisma)
 - Migração inicial (SQL gerado): [`api/prisma/migrations/20261110000000_inicial/migration.sql`](../api/prisma/migrations/20261110000000_inicial/migration.sql)
+- Remoção da marcação de dados de exemplo: [`api/prisma/migrations/20261204000000_remove_dados_exemplo/migration.sql`](../api/prisma/migrations/20261204000000_remove_dados_exemplo/migration.sql)
 
 ## Diagrama entidade-relacionamento
 
@@ -80,7 +81,6 @@ erDiagram
   configuracao {
     int id PK
     decimal meta_mensal
-    boolean exemplo
   }
 ```
 
@@ -97,7 +97,7 @@ Nomes das etapas na tela: Novo contato, Qualificação, Necessidade identificada
 
 ## Tabelas
 
-As chaves primárias de texto são CUIDs gerados pelo Prisma (ou UUIDs nos dados de exemplo). Datas e horas usam `TIMESTAMP(3)`, com milissegundos.
+As chaves primárias de texto são CUIDs gerados pelo Prisma. Datas e horas usam `TIMESTAMP(3)`, com milissegundos.
 
 ### `usuarios`
 
@@ -206,7 +206,6 @@ Linha única (`id = 1`) com as configurações gerais.
 | --- | --- | --- |
 | `id` | `INTEGER` | Sempre 1 |
 | `meta_mensal` | `DECIMAL(12,2)` | Meta de vendas do mês, padrão 0 |
-| `exemplo` | `BOOLEAN` | `true` enquanto os dados forem os de exemplo; liga a faixa amarela nas telas |
 
 ## Relacionamentos e exclusões
 

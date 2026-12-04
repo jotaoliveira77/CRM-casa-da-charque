@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useCrm } from '@/components/crm-provider';
-import { BannerExemplo } from '@/components/banner-exemplo';
 import { SITUACOES, TIPOS } from '@/lib/constantes';
 import { comprasCliente, nomeUsuario, somaValor, statusCliente, ultimoContato } from '@/lib/calculos';
 import { BRL0, relDias } from '@/lib/formato';
@@ -29,7 +28,6 @@ export default function ClientesPage() {
 
   return (
     <>
-      <BannerExemplo />
       <div className="view-head">
         <div>
           <div className="eyebrow">Clientes e parceiros</div>

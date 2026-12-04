@@ -31,11 +31,11 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://crm:${POSTGRES_PASSWORD:-crm}@db:5432/crm?schema=public
+      DATABASE_URL_UNPOOLED: postgresql://crm:${POSTGRES_PASSWORD:-crm}@db:5432/crm?schema=public
       JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-gerencia@casadacharque.local}
       SEED_SENHA: ${SEED_SENHA:-charque123}
-      SEED_EXEMPLO: ${SEED_EXEMPLO:-true}
       TZ: America/Recife
     ports:
       - "3333:3333"

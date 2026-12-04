@@ -206,19 +206,13 @@ function Dados() {
       {isAdmin && (
         <>
           <p className="muted" style={{ margin: 0 }}>
-            Apague os clientes e vendas de exemplo para começar a usar com dados reais. Usuários, produtos e meta são mantidos.
+            Apaga todos os clientes, oportunidades e contatos (por exemplo, os cadastrados em testes). Usuários, produtos e meta são mantidos.
           </p>
           <div className="toolbar">
             <ConfirmButton
               label="Apagar dados e começar do zero"
               confirmLabel="Confirmar: apagar tudo"
               onConfirm={() => executar(() => api.resetar('zerar'), 'Dados apagados. Cadastre o primeiro cliente.')}
-            />
-            <ConfirmButton
-              className="btn"
-              label="Recarregar exemplo"
-              confirmLabel="Confirmar: substituir pelos exemplos"
-              onConfirm={() => executar(() => api.resetar('exemplo'), 'Dados de exemplo recarregados.')}
             />
           </div>
         </>

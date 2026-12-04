@@ -2,12 +2,15 @@
 
 generator client {
   provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  // native: máquina local; musl: imagem Docker (alpine); rhel: funções da Vercel
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // Conexão direta (sem pooler) para as migrações. Em Docker e local é igual a DATABASE_URL.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum Papel {
@@ -139,7 +142,6 @@ model Interacao {
 model Configuracao {
   id         Int     @id @default(1)
   metaMensal Decimal @default(0) @map("meta_mensal") @db.Decimal(12, 2)
-  exemplo    Boolean @default(false) /// true enquanto os dados forem os de exemplo
 
   @@map("configuracao")
 }

@@ -86,7 +86,7 @@ export const api = {
   criarUsuario: (d: { nome: string; email: string; senha: string; papel: Papel }) => req<Usuario>('POST', '/usuarios', d),
   alterarUsuario: (id: string, d: Partial<{ nome: string; papel: Papel; ativo: boolean; senha: string }>) =>
     req<Usuario>('PATCH', `/usuarios/${id}`, d),
-  resetar: (modo: 'zerar' | 'exemplo') => req<unknown>('POST', '/admin/reset', { modo }),
+  resetar: (modo: 'zerar') => req<unknown>('POST', '/admin/reset', { modo }),
 
   // Previsão de recompra
   async previsaoRecompra(horizonte = 7): Promise<PrevisaoRecompra> {

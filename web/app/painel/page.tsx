@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useCrm } from '@/components/crm-provider';
-import { BannerExemplo } from '@/components/banner-exemplo';
 import { GraficoMensal } from '@/components/grafico-mensal';
 import { SITUACAO_RECOMPRA, oportunidadeRecompra, quandoPrevisto, usePrevisao } from '@/components/previsao';
 import { ABERTAS, ORIGENS, etapa } from '@/lib/constantes';
@@ -66,7 +65,6 @@ export default function PainelPage() {
 
   return (
     <>
-      <BannerExemplo />
       <div className="view-head">
         <div>
           <div className="eyebrow">Painel comercial</div>

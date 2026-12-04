@@ -48,4 +48,4 @@ export const interacaoDTO = (i: Interacao) => ({
 
 export const produtoDTO = (p: Produto) => ({ id: p.id, nome: p.nome, precoKg: Number(p.precoKg), ativo: p.ativo });
 
-export const configuracaoDTO = (c: Configuracao) => ({ metaMensal: Number(c.metaMensal), exemplo: c.exemplo });
+export const configuracaoDTO = (c: Configuracao) => ({ metaMensal: Number(c.metaMensal) });

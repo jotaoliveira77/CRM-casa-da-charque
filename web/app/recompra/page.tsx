@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useCrm } from '@/components/crm-provider';
-import { BannerExemplo } from '@/components/banner-exemplo';
 import { CONFIANCA, SITUACAO_RECOMPRA, oportunidadeRecompra, quandoPrevisto, usePrevisao } from '@/components/previsao';
 import { cliente, nomeUsuario, produto } from '@/lib/calculos';
 import { BRL0, NUM, PCT, fmtData, relDias } from '@/lib/formato';
@@ -28,7 +27,6 @@ export default function RecompraPage() {
 
   return (
     <>
-      <BannerExemplo />
       <div className="view-head">
         <div>
           <div className="eyebrow">Previsão de recompra</div>

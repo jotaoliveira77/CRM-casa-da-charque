@@ -119,7 +119,7 @@ Dois papéis, conferidos na API (não só escondidos na tela):
 | Alterar a meta mensal | Não | Sim |
 | Alterar o catálogo de produtos | Não | Sim |
 | Criar usuários, trocar senhas, mudar papel, desativar | Não | Sim |
-| Apagar os dados ou recarregar os dados de exemplo | Não | Sim |
+| Apagar os dados | Não | Sim |
 
 As rotas restritas usam o `preHandler` `exigirAdmin` (`api/src/auth.ts`), que responde 403 para vendedores. A gerência não pode desativar nem rebaixar o próprio usuário, para o sistema nunca ficar sem administrador.
 
@@ -175,11 +175,17 @@ flowchart LR
 - **Ordem de subida:** o `api` espera o `db` ficar saudável (`pg_isready`), e o `web` espera o `api` responder em `/api/health`.
 - **Na subida da API** (`api/docker-entrypoint.sh`):
   1. `prisma migrate deploy`: aplica as migrações pendentes;
-  2. `node dist/seed.js`: só age se o banco não tem nenhum usuário. Cria a gerência e, com `SEED_EXEMPLO=true`, os vendedores e os dados de exemplo;
+  2. `node dist/seed.js`: só age se o banco não tem nenhum usuário. Cria a gerência, o catálogo inicial de produtos e a configuração;
   3. inicia o servidor.
 - **Imagens em dois estágios:** um estágio compila o TypeScript e outro roda só o resultado, sem as dependências de desenvolvimento. O front usa o modo `standalone` do Next.js.
 - **Dados persistentes** no volume `dados-postgres`. `docker compose down` mantém os dados; `docker compose down -v` apaga.
 - **Fuso horário** `America/Recife` nos três containers.
+
+### Na Vercel
+
+- **API:** projeto com Root Directory `api`. O `api/vercel.json` manda todos os caminhos para a função `api/api/index.js`, que entrega a requisição ao Fastify já compilado em `dist/`. O build (`npm run vercel-build`) roda `prisma migrate deploy` e o seed, como o `docker-entrypoint.sh`.
+- **Front:** projeto com Root Directory `web`. O rewrite `/api/*` aponta para `API_URL`, então navegador, cookie e API continuam no mesmo endereço do ponto de vista do navegador.
+- **Banco:** PostgreSQL gerenciado (Neon). A API usa a conexão com pooler (`DATABASE_URL`) e as migrações, a direta (`DATABASE_URL_UNPOOLED`).
 
 ## Decisões de projeto
 

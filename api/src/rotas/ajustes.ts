@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../db.js';
 import { autenticar, exigirAdmin } from '../auth.js';
-import { carregarExemplo, limparMovimento } from '../exemplo.js';
+import { limparMovimento } from '../dados-iniciais.js';
 import {
   clienteDTO, configuracaoDTO, interacaoDTO, oportunidadeDTO, produtoDTO, usuarioDTO,
 } from '../serializar.js';
@@ -81,20 +81,10 @@ export async function rotasAjustes(app: FastifyInstance) {
     };
   });
 
-  /**
-   * zerar: apaga clientes, oportunidades e contatos (mantém usuários, produtos e meta).
-   * exemplo: apaga tudo isso e carrega de novo os dados fictícios de demonstração.
-   */
+  /** Apaga clientes, oportunidades e contatos (mantém usuários, produtos e meta). */
   app.post('/admin/reset', { preHandler: exigirAdmin }, async req => {
-    const { modo } = z.object({ modo: z.enum(['zerar', 'exemplo']) }).parse(req.body);
-    if (modo === 'zerar') {
-      await prisma.$transaction(async tx => {
-        await limparMovimento(tx);
-        await tx.configuracao.upsert({ where: { id: 1 }, create: { id: 1, exemplo: false }, update: { exemplo: false } });
-      });
-    } else {
-      await carregarExemplo();
-    }
+    z.object({ modo: z.literal('zerar') }).parse(req.body);
+    await prisma.$transaction(tx => limparMovimento(tx));
     return { ok: true };
   });
 }

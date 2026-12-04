@@ -30,7 +30,7 @@ Tela `/recompra`, calculada pela API em [`api/src/previsao.ts`](api/src/previsao
 
 **Validação:** a API refaz as previsões do passado usando só o histórico anterior a cada compra (validação walk-forward) e compara com a regra fixa "sem compra há 30 dias" usada antes. A tela mostra o erro médio em dias e a taxa de acerto com até 5 dias de diferença. Os testes do modelo ficam em `api/src/previsao.test.ts` (`npm test` na pasta `api`).
 
-Limitação: nos dados de exemplo, cada cliente compra num ritmo fixo com variação de ±20%. Por isso a validação com eles sai mais otimista do que sairá com dados reais.
+A previsão só aparece para clientes com compras registradas: com o banco recém-criado, ela fica vazia até a equipe lançar as vendas.
 
 ### Funil de vendas
 - Quadro com 8 etapas: Novo contato → Qualificação → Necessidade identificada → Proposta enviada → Negociação → Aguardando decisão → Venda fechada / Venda perdida
@@ -48,7 +48,7 @@ Limitação: nos dados de exemplo, cada cliente compra num ritmo fixo com varia�
 - Vendedores e acessos: criar usuário, trocar senha, mudar o papel e desativar
 - Catálogo de produtos com preço por kg
 - Cópia de segurança: baixar todos os dados em JSON
-- Apagar os dados e começar do zero, ou recarregar os dados de exemplo
+- Apagar os dados e começar do zero (por exemplo, depois de testes)
 
 Meta, usuários, catálogo e dados são só da gerência. Ver [Acesso e permissões](#acesso-e-permissões).
 
@@ -77,12 +77,12 @@ Requer o [Docker Desktop](https://www.docker.com/products/docker-desktop/) (no W
 docker compose up -d --build
 ```
 
-Depois acesse `http://localhost:3000`. Na primeira subida, a API cria as tabelas, o usuário da gerência, três vendedores e os dados de exemplo. O e-mail e a senha de desenvolvimento estão em [`.env.example`](.env.example).
+Depois acesse `http://localhost:3000`. Na primeira subida, a API cria as tabelas, o usuário da gerência e o catálogo inicial de produtos. Clientes, vendas e vendedores são cadastrados pela equipe. O e-mail e a senha de desenvolvimento estão em [`.env.example`](.env.example).
 
 Antes de usar com dados reais:
 
-1. Copie `.env.example` para `.env` e troque `POSTGRES_PASSWORD`, `JWT_SECRET` e `SEED_SENHA`.
-2. Em **Ajustes**, troque a senha da gerência, cadastre os vendedores reais e clique em **Apagar dados e começar do zero**.
+1. Copie `.env.example` para `.env` e troque `POSTGRES_PASSWORD`, `JWT_SECRET`, `SEED_ADMIN_EMAIL` e `SEED_SENHA`.
+2. Em **Ajustes**, troque a senha da gerência, cadastre os vendedores reais e confira os preços dos produtos.
 
 Comandos úteis:
 
@@ -126,16 +126,20 @@ npm test
 
 Roda os testes do modelo de previsão de recompra (`api/src/previsao.test.ts`). A verificação de tipos é `npm run typecheck`, em `api/` e em `web/`.
 
-### Dados de exemplo
+### Na Vercel
 
-Na primeira subida, com o banco vazio, a API carrega **dados fictícios**: 14 clientes, cada um com o próprio ritmo de compra, cerca de 60 vendas nos últimos meses e 12 oportunidades em andamento. Num banco que já existia, use **Ajustes → Recarregar exemplo** para atualizar os dados. Para usar com dados reais, use **Ajustes → Apagar dados e começar do zero**.
+Dois projetos no mesmo repositório (Root Directory `api` e `web`) e um banco Neon. Na API: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, `SEED_ADMIN_EMAIL` e `SEED_SENHA`. No front: `API_URL` com o endereço da API. O deploy da API aplica as migrações e, com o banco vazio, cria a gerência. Passo a passo em [docs/guia-instalacao.md](docs/guia-instalacao.md#4-publicar-na-vercel).
+
+### Banco inicial
+
+Na primeira subida, com o banco vazio, a API cria só o usuário da gerência, o catálogo inicial de produtos (preços para a gerência conferir) e a configuração. Não há clientes, vendas nem vendedores fictícios.
 
 ## Acesso e permissões
 
 | Papel | Pode |
 | --- | --- |
 | Vendedor | Ver tudo; cadastrar e editar clientes, oportunidades e contatos; baixar a cópia de segurança |
-| Gerência (`ADMIN`) | Tudo do vendedor, mais: meta mensal, catálogo de produtos, usuários (criar, trocar senha, mudar acesso, desativar) e apagar ou recarregar os dados |
+| Gerência (`ADMIN`) | Tudo do vendedor, mais: meta mensal, catálogo de produtos, usuários (criar, trocar senha, mudar acesso, desativar) e apagar os dados |
 
 A sessão dura 12 horas e fica num cookie `httpOnly`. Senhas são guardadas com bcrypt.
 
@@ -151,7 +155,7 @@ O modelo está em [`api/prisma/schema.prisma`](api/prisma/schema.prisma) e as mi
 | `oportunidades` | Etapa do funil, responsável, prazo, próxima ação, data de fechamento |
 | `itens_oportunidade` | Produtos de cada oportunidade: kg × preço por kg negociado |
 | `interacoes` | Contatos com o cliente (canal, nota, quem registrou) |
-| `configuracao` | Linha única com a meta mensal e se os dados são de exemplo |
+| `configuracao` | Linha única com a meta mensal |
 
 Valores em dinheiro e quilos usam `DECIMAL`. A data de fechamento (`fechado_em`) é marcada pela API quando a oportunidade entra em "Venda fechada" ou "Venda perdida", e apagada se ela voltar para uma etapa aberta.
 
@@ -170,7 +174,7 @@ Todas as rotas ficam sob `/api` e, exceto login e `health`, exigem sessão. Erro
 | `GET /produtos` · `PUT /produtos`* | Catálogo (o `PUT` recebe a lista inteira) |
 | `GET /configuracao` · `PUT /configuracao`* | Meta mensal |
 | `GET /backup` | Cópia de todos os dados em JSON (sem senhas) |
-| `POST /admin/reset`* | `{ "modo": "zerar" }` ou `{ "modo": "exemplo" }` |
+| `POST /admin/reset`* | `{ "modo": "zerar" }` |
 | `GET /previsoes/recompra?horizonte=7` | Previsão de recompra por cliente, pedido sugerido e avaliação do modelo |
 | `GET /health` | Verificação de saúde (usada pelo Docker) |
 
@@ -182,7 +186,8 @@ Todas as rotas ficam sob `/api` e, exceto login e `health`, exigem sessão. Erro
 | --- | --- |
 | `api/src/rotas/` | Um arquivo por recurso da API |
 | `api/src/previsao.ts` | Modelo de previsão de recompra (sem acesso ao banco, testado em `previsao.test.ts`) |
-| `api/src/exemplo.ts` · `api/src/seed.ts` | Dados de exemplo e preparação do banco vazio |
+| `api/src/dados-iniciais.ts` · `api/src/seed.ts` | Catálogo inicial e preparação do banco vazio |
+| `api/api/index.js` · `api/vercel.json` · `web/vercel.json` | Deploy na Vercel |
 | `web/app/` | Layout, estilos e uma página por tela (`/painel`, `/funil`, `/clientes`, `/recompra`, `/ajustes`) |
 | `web/components/` | Estado e sessão (`crm-provider.tsx`), login, diálogos, ficha do cliente, gráfico |
 | `web/lib/` | Cliente da API, tipos, constantes, formatação e cálculos do painel |
@@ -212,7 +217,7 @@ Todas as rotas ficam sob `/api` e, exceto login e `health`, exigem sessão. Erro
   - Só prevê clientes que já compraram. Com uma compra só, usa o ritmo de clientes do mesmo tipo e a confiança fica baixa.
   - Considera apenas as vendas registradas no CRM. Compras feitas fora dele (no balcão, sem cadastro) não entram.
   - Não considera sazonalidade (São João, dezembro).
-  - Nos dados de exemplo, cada cliente compra num ritmo fixo com variação de ±20%. Por isso a validação com eles sai mais otimista do que sairá com dados reais.
+  - A validação só tem amostras quando há clientes com pelo menos 3 compras registradas.
 
 ## Protótipo v1
 

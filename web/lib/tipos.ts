@@ -81,7 +81,6 @@ export interface Produto {
 
 export interface Config {
   metaMensal: number;
-  exemplo: boolean;
 }
 
 /** Tudo que o front carrega da API depois do login. */

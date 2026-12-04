@@ -43,8 +43,6 @@ Esqueceu a senha? Peça para a gerência trocar em **Ajustes → Vendedores e ac
 
 O menu lateral leva às cinco telas: **Painel**, **Funil de vendas**, **Previsão de recompra**, **Clientes** e **Ajustes**. Embaixo do menu aparecem o seu nome, o seu perfil (Gerência ou Vendedor) e o botão **Sair**.
 
-Enquanto o sistema estiver com os dados de demonstração, uma faixa amarela avisa "Dados de exemplo" no topo das telas.
-
 Depois de qualquer alteração, uma mensagem curta confirma no rodapé da tela, por exemplo "Oportunidade salva." ou "Contato registrado.".
 
 ## 3. Painel
@@ -234,9 +232,8 @@ O quadro no fim da tela explica o cálculo em seis passos: ritmo, chance, risco 
 | Produtos e preço por quilo | Catálogo e preço de tabela. **+ Produto** adiciona, **×** remove, **Salvar produtos** grava | Gerência |
 | Cópia de segurança e dados | **Baixar cópia (JSON)** baixa todos os dados | Todos |
 | | **Apagar dados e começar do zero** apaga clientes, vendas e contatos; mantém usuários, produtos e meta | Gerência |
-| | **Recarregar exemplo** troca tudo pelos dados de demonstração | Gerência |
 
-Os botões de apagar e recarregar pedem um segundo clique para confirmar (o texto muda para "Confirmar: …").
+O botão de apagar pede um segundo clique para confirmar (o texto muda para "Confirmar: …").
 
 Observações:
 
@@ -260,7 +257,7 @@ Para vendedores, a tela de Ajustes fica só para consulta:
 | Alterar a meta | | ✔ |
 | Alterar produtos e preços | | ✔ |
 | Criar usuários, trocar senhas, mudar perfil, desativar | | ✔ |
-| Apagar os dados ou recarregar os dados de exemplo | | ✔ |
+| Apagar os dados | | ✔ |
 
 ## 9. Uso no celular
 

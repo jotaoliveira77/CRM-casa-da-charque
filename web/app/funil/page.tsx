@@ -2,7 +2,6 @@
 
 import { useRef, useState, type CSSProperties } from 'react';
 import { useCrm } from '@/components/crm-provider';
-import { BannerExemplo } from '@/components/banner-exemplo';
 import { ABERTAS, ETAPAS, ORIGENS, etapa } from '@/lib/constantes';
 import { api } from '@/lib/api';
 import { atrasada, cliente, kgOp, nomeUsuario, porPrazo, responsaveis, somaValor, valorOp } from '@/lib/calculos';
@@ -37,7 +36,6 @@ export default function FunilPage() {
 
   return (
     <>
-      <BannerExemplo />
       <div className="view-head">
         <div>
           <div className="eyebrow">Funil de vendas</div>
